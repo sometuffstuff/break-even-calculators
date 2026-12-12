@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Break-even calculators</title>
+<meta name="claude:search" content="Two calculators for a rental and resale business: a selling model and a rental model. The person enters a simple or detailed cost per recorder, price, market trips and fixed cost, and sees break-even units, break-even rent per trip, annual profit and sensitivity tables. Inputs on the left, results on the right.">
+<style>
+:root{--bg:#fff;--surface:#fff;--tint:#f1f8fe;--ink:#13293d;--muted:#6a8196;--line:#dcebf7;--accent:#8fcdf3;--accent-ink:#0d2c47;--pos:#1c8a63;--neg:#d2504d;--shadow:0 2px 14px rgba(110,170,225,.14);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a25;--surface:#152331;--tint:#1c2f41;--ink:#e6f0f8;--muted:#98afc3;--line:#284055;--pos:#5fd0a4;--neg:#ff8a85;--shadow:none;color-scheme:dark}}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;font-weight:600;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:1rem;font-weight:600;margin:0 0 12px}
+p{margin:0}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 14px}
+.tabs{display:inline-flex;gap:4px;margin:18px 0 14px;padding:4px;background:var(--tint);border-radius:999px}
+.tabs button{padding:8px 24px;border:0;background:transparent;color:var(--muted);border-radius:999px;font:inherit;cursor:pointer}
+.tabs button[aria-selected="true"],.tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.ph .tabs{margin:0}.ph .tabs button{padding:4px 16px;font-size:.88rem}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:14px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:4px}
+.grid>div{display:flex;flex-direction:column}
+.f{display:flex;align-items:center;margin-top:auto;border:1px solid transparent;border-radius:10px;background:var(--tint)}
+.f:focus-within{border-color:var(--accent)}
+.f input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:inherit;padding:7px 8px}
+.f span{padding:0 9px;color:var(--muted);font-size:.85rem;white-space:nowrap}
+#simple{max-width:280px}
+.inputs .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:520px){.inputs .grid{grid-template-columns:minmax(0,1fr)}.head .big{font-size:1.8rem}}
+.head{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.head .big{font-size:2.2rem;font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.head .lab{color:var(--muted);font-size:.9rem}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span{color:var(--muted)}
+.row b{text-align:right;font-weight:600}
+.warn{color:var(--neg);margin:8px 0 0;font-size:.92rem}
+.tw{overflow-x:auto;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+.sec{margin-top:14px}
+.foot{margin-top:18px;color:var(--muted);font-size:.85rem;max-width:80ch}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ph h2{margin:0}
+.guide{border:1px solid var(--line);background:var(--tint);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:.88rem;cursor:pointer}
+.ov{position:fixed;inset:0;background:rgba(19,41,61,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.md{background:var(--surface);border-radius:18px;max-width:560px;width:100%;max-height:100%;overflow:auto;padding:22px 24px}
+.md dt{font-weight:600;margin-top:14px}
+.md dd{margin:2px 0 0;color:var(--muted);font-size:.93rem}
+.md .close{margin-top:20px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:600;padding:9px 22px;border-radius:999px;cursor:pointer}
+[hidden]{display:none!important}
+@media (max-width:520px){table{font-size:.8rem}th,td{white-space:normal;padding:5px 4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Break-even calculators</h1>
+<section class="panel" aria-labelledby="h-cost">
+<div class="ph">
+<h2 id="h-cost">Cost per recorder</h2>
+<div class="tabs" role="group" aria-label="Cost input type"><button type="button" id="m-simple" aria-pressed="true">Simple</button><button type="button" id="m-detail" aria-pressed="false">Detailed</button></div>
+</div>
+<div class="grid" id="simple"></div>
+<div id="detail" hidden><div class="grid" id="shared"></div><div class="row" style="margin-top:8px"><span>Landed cost per recorder</span><b id="landed">—</b></div></div>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Business model">
+<button role="tab" id="t-sell" aria-selected="true" aria-controls="p-sell">Selling</button>
+<button role="tab" id="t-rent" aria-selected="false" aria-controls="p-rent">Rental</button>
+</div>
+<section id="p-sell" role="tabpanel" aria-labelledby="t-sell" class="cols">
+<div class="panel inputs"><div class="ph"><h2>Selling inputs</h2><button class="guide" id="g-sell" type="button">Input guide</button></div><div class="grid" id="sell-in"></div></div>
+<div class="panel" aria-live="polite"><div id="sell-out"></div></div>
+</section>
+<section id="p-rent" role="tabpanel" aria-labelledby="t-rent" class="cols" hidden>
+<div class="panel inputs"><div class="ph"><h2>Rental inputs</h2><button class="guide" id="g-rent" type="button">Input guide</button></div><div class="grid" id="rent-in"></div></div>
+<div class="panel" aria-live="polite"><div id="rent-out"></div></div>
+</section>
+<p class="foot">Profit here is before tax, interest and working capital. Simple cost is the total amount spent per recorder. Detailed cost = supplier price × exchange rate × (1 + duty) × (1 + allowance). Selling: profit = units × (price − cost per recorder − extra cost per unit) − fixed cost; units the market gives = trips × share × loss per trip. Rental: the pool is trips × days out ÷ 365 × spare factor, and each unit in the pool costs depreciation, calibration and expected loss every year. Duty is charged on CIF value, so freight raises it. Enter that in the allowance if you know it.</p>
+</main>
+<div class="ov" id="ov" hidden><div class="md" role="dialog" aria-modal="true" aria-labelledby="md-t"><h2 id="md-t"></h2><dl id="md-b"></dl><button class="close" id="md-x" type="button">Close</button></div></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var n=function(id){var v=parseFloat($(id).value);return isFinite(v)?v:0};
+var simple=true;
+function inr(x){if(x==null||!isFinite(x))return"—";var a=Math.abs(x),s=x<0?"−":"";if(a>=1e7)return s+"₹"+(a/1e7).toFixed(2)+" crore";if(a>=1e5)return s+"₹"+(a/1e5).toFixed(2)+" lakh";return s+"₹"+Math.round(a).toLocaleString("en-IN")}
+function num(x,d){if(x==null||!isFinite(x))return"—";return x.toLocaleString("en-IN",{maximumFractionDigits:d==null?0:d})}
+function pct(x){return isFinite(x)?num(x*100,1)+"%":"—"}
+var F={
+simple:[["unit","Amount spent per recorder","₹",102210]],
+shared:[["supplier","Supplier price to us","USD",900],["fx","Exchange rate","₹ per USD",92.84],["duty","Import duty we cannot reclaim","%",16.5],["alloc","Freight, clearance, other (added after duty)","% added",5]],
+sell:[["r_trips","Recorder trips a year in the market","trips",700],["r_share","Our share of trips","%",20],["s_price","Sale price per unit","₹",150000],["s_units","Units sold per year","units",100],["s_fixed","Fixed cost per year","₹ lakh",50],["s_var","Extra cost per unit sold (calibration, warranty, commission)","₹",0],["s_setup","One-time setup cost","₹ lakh",0],["s_years","Horizon","years",3],["s_margin","Target margin after unit costs","%",30],["s_loss","Recorders replaced per trip (lost on each shipment)","%",25]],
+rent:[["rr_trips","Recorder trips a year in the market","trips",700],["rr_share","Our share of trips","%",20],["r_rent","Rent per trip","₹",5000],["r_cycle","Days a unit is out per trip","days",45],["r_spare","Spare factor (units owned per unit in use)","×",1.5],["r_life","Useful life","years",5],["r_cal","Calibration and upkeep per unit per year","₹",0],["r_loss","Units lost or written off per year","% of pool",3],["r_var","Handling, courier, reporting per trip","₹",0],["r_fixed","Fixed cost per year","₹ lakh",40]]
+};
+function build(id,list){$(id).innerHTML=list.map(function(f){return'<div><label for="'+f[0]+'">'+f[1]+'</label><div class="f"><input id="'+f[0]+'" type="number" inputmode="decimal" step="any" value="'+f[3]+'"><span>'+f[2]+'</span></div></div>'}).join("")}
+build("simple",F.simple);build("shared",F.shared);build("sell-in",F.sell);build("rent-in",F.rent);
+function detailed(){return n("supplier")*n("fx")*(1+n("duty")/100)*(1+n("alloc")/100)}
+function landed(){return simple?n("unit"):detailed()}
+function row(l,v){return'<div class="row"><span>'+l+'</span><b>'+v+'</b></div>'}
+function head(l,v){return'<div class="head"><div class="lab">'+l+'</div><div class="big '+(v<0?"neg":"pos")+'">'+inr(v)+'</div></div>'}
+function sell(){
+var L=landed(),S=n("s_price"),U=n("s_units"),Fx=n("s_fixed")*1e5,v=n("s_var"),setup=n("s_setup")*1e5,yrs=n("s_years"),tm=n("s_margin")/100;
+var c=S-L-v,profit=U*c-Fx,beU=c>0?Fx/c:null,beS=U>0?L+v+Fx/U:null;
+var per=n("r_share")/100*n("s_loss")/100,dm=n("r_trips")*per,tn=beU!=null&&per>0?beU/per:null;
+var allowed=S*(1-tm)-v,k=n("fx")*(1+n("duty")/100)*(1+n("alloc")/100);
+var h=head("Annual profit at "+num(U)+" units",profit);
+h+=row("Contribution per unit",inr(c)+" ("+pct(S>0?c/S:NaN)+" of price)");
+h+=row("Break-even units per year",beU==null?"Not reachable":num(Math.ceil(beU)));
+h+=row("Units the market gives at this share",num(dm,1));
+h+=row("Market trips needed to break even",tn==null?"—":num(Math.ceil(tn)));
+h+=row("Break-even revenue",beU==null?"—":inr(beU*S));
+h+=row("Break-even sale price at "+num(U)+" units",beS==null?"—":inr(beS));
+h+=row("Profit over "+num(yrs)+" years, after setup",inr(profit*yrs-setup));
+if(simple)h+=row("Highest cost per recorder for a "+num(tm*100)+"% margin",allowed>0?inr(allowed):"—");
+else h+=row("Highest supplier price for a "+num(tm*100)+"% margin",allowed>0&&k>0?"USD "+num(allowed/k):"—");
+if(c<=0)h+='<p class="warn">Price does not cover the cost per recorder plus unit costs. No volume breaks even.</p>';
+if(U>dm)h+='<p class="warn">Units sold are more than the market gives at this share and loss rate.</p>';
+h+='<div class="sec"><h2>Break-even units at other sale prices</h2><div class="tw"><table><tr><th>Sale price</th><th>Contribution</th><th>Break-even units</th><th>Profit at '+num(U)+' units</th></tr>';
+[.6,.8,1,1.2,1.4].forEach(function(m){var p=S*m,cc=p-L-v;h+="<tr><td>"+inr(p)+"</td><td>"+inr(cc)+"</td><td>"+(cc>0?num(Math.ceil(Fx/cc)):"—")+"</td><td class=\""+(U*cc-Fx<0?"neg":"pos")+"\">"+inr(U*cc-Fx)+"</td></tr>"});
+$("sell-out").innerHTML=h+"</table></div></div>"}
+function rent(){
+var L=landed(),M=n("r_trips"),sh=n("r_share")/100,R=n("r_rent"),cyc=n("r_cycle"),sp=n("r_spare"),life=n("r_life"),cal=n("r_cal"),loss=n("r_loss")/100,v=n("r_var"),Fx=n("r_fixed")*1e5;
+var T=M*sh,k=cyc/365*sp,pool=k*T,cap=pool*L;
+var rev=T*R,dep=life>0?pool*L/life:0,calc=pool*cal,lossc=pool*loss*L,varc=T*v,profit=rev-dep-calc-lossc-varc-Fx;
+var u=v+k*((life>0?L/life:0)+cal+loss*L),m=R-u,beT=m>0?Fx/m:null,beSh=beT!=null&&M>0?beT/M:null,beR=T>0?u+Fx/T:null;
+var cash=profit+dep,pay=cash>0?cap/cash:null;
+var h=head("Annual profit at "+num(T)+" trips ("+num(sh*100,1)+"% share)",profit);
+h+=row("Break-even rent per trip at these trips",beR==null?"—":inr(beR));
+h+=row("Break-even trips per year at this rent",beT==null?"Not reachable":num(Math.ceil(beT)));
+h+=row("Break-even share of the market",beSh==null?"—":pct(beSh));
+h+=row("Units in the pool",k>0?num(pool,pool<10?1:0):"—");
+h+=row("Capital in units",inr(cap));
+h+=row("Trips per unit per year",k>0?num(1/k,1):"—");
+h+=row("Annual revenue",inr(rev));
+h+=row("Depreciation",inr(dep));
+h+=row("Calibration and upkeep",inr(calc));
+h+=row("Expected loss",inr(lossc));
+h+=row("Handling per trip, total",inr(varc));
+h+=row("Fixed cost",inr(Fx));
+h+=row("Cash payback on units",pay==null?"Not reached":num(pay,1)+" years");
+if(m<=0)h+='<p class="warn">Rent does not cover the cost of each trip. No volume breaks even.</p>';
+h+='<div class="sec"><h2>Break-even rent at other shares</h2><div class="tw"><table><tr><th>Share</th><th>Trips</th><th>Break-even rent</th><th>Profit at '+inr(R)+'</th></tr>';
+[10,20,30,50,100].forEach(function(s){var t=M*s/100,pr=t*(R-u)-Fx;h+="<tr><td>"+s+"%</td><td>"+num(t)+"</td><td>"+(t>0?inr(u+Fx/t):"—")+"</td><td class=\""+(pr<0?"neg":"pos")+"\">"+inr(pr)+"</td></tr>"});
+$("rent-out").innerHTML=h+"</table></div></div>"}
+function all(){$("landed").textContent=inr(detailed());sell();rent()}
+var twin={r_trips:"rr_trips",r_share:"rr_share",rr_trips:"r_trips",rr_share:"r_share"};
+document.addEventListener("input",function(e){var t=twin[e.target.id];if(t)$(t).value=e.target.value;all()});
+function mode(s){simple=s;$("simple").hidden=!s;$("detail").hidden=s;$("m-simple").setAttribute("aria-pressed",s);$("m-detail").setAttribute("aria-pressed",!s);all()}
+$("m-simple").addEventListener("click",function(){mode(true)});
+$("m-detail").addEventListener("click",function(){mode(false)});
+all();
+var tabs=[["t-sell","p-sell"],["t-rent","p-rent"]];
+tabs.forEach(function(t){$(t[0]).addEventListener("click",function(){tabs.forEach(function(x){var on=x[0]===t[0];$(x[0]).setAttribute("aria-selected",on);$(x[1]).hidden=!on})})});
+var market=[["Recorder trips a year in the market","One unit on one shipment counts as one trip. Shared by both models."],["Our share of trips","The part of those trips you expect to win. Shared by both models."]];
+var G={sell:market.concat([["Sale price per unit","What the buyer pays for one unit, before GST."],["Units sold per year","How many units you expect to sell in a year."],["Fixed cost per year","Costs that stay the same whatever you sell: salaries, travel, demo units, overhead. Enter in ₹ lakh."],["Extra cost per unit sold","Costs on each unit beyond the cost per recorder, such as calibration, warranty or sales commission."],["One-time setup cost","Money spent once before the first sale, such as registration and adviser fees. Taken off the multi-year profit once. Enter in ₹ lakh."],["Horizon","Number of years used for the cumulative profit figure."],["Target margin after unit costs","The share of the sale price you want to keep after unit costs. It sets the highest cost or supplier price shown in the results."],["Recorders replaced per trip","Share of recorders lost on each shipment, so replacement sales a year = market trips × our share × this %."]]),rent:market.concat([["Rent per trip","What you charge for one trip."],["Days a unit is out per trip","Days from dispatch until the unit is back and ready again."],["Spare factor","Units owned for every unit out at one time. It covers repair, calibration and transit gaps. Pool size = your trips × days out ÷ 365 × spare factor."],["Useful life","Years before a unit is replaced. Yearly depreciation = cost per recorder ÷ life."],["Calibration and upkeep per unit per year","Yearly cost to calibrate and maintain one unit in the pool."],["Units lost or written off per year","Share of the pool lost or scrapped each year. Yearly cost = pool × this % × cost per recorder."],["Handling, courier, reporting per trip","Cost on each trip: sending and receiving the unit, and preparing the data report."],["Fixed cost per year","Costs that stay the same whatever the number of trips. Enter in ₹ lakh."]])};
+var last=null;
+function openG(k,btn){last=btn;$("md-t").textContent=(k==="sell"?"Selling":"Rental")+" inputs";$("md-b").innerHTML=G[k].map(function(g){return"<dt>"+g[0]+"</dt><dd>"+g[1]+"</dd>"}).join("");$("ov").hidden=false;$("md-x").focus()}
+function closeG(){$("ov").hidden=true;if(last)last.focus()}
+$("g-sell").addEventListener("click",function(){openG("sell",this)});
+$("g-rent").addEventListener("click",function(){openG("rent",this)});
+$("md-x").addEventListener("click",closeG);
+$("ov").addEventListener("click",function(e){if(e.target===this)closeG()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("ov").hidden)closeG()});
+})();
+</script>
+</body>
+</html>
